@@ -1,3 +1,4 @@
+import {collections} from "../../data/collections.js";
 // pages/api/sitemap.js — Dynamic XML sitemap for SEO
 
 import { connectDB } from "../../utils/database.js";
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
 
   // Static pages
   const staticPages = [
+    ...Object.keys(collections).map(slug=>({url:"/collections/"+slug,priority:"0.8",changefreq:"daily"})),
     {url:"/catalog", priority:"0.95",changefreq:"daily"},
     { url: "/", priority: "1.0", changefreq: "daily" },
     { url: "/deals", priority: "0.9", changefreq: "hourly" },

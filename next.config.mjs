@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites(){return [{source:"/sitemap.xml",destination:"/api/sitemap"}]},
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.aliexpress-media.com" },

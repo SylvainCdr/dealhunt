@@ -1,3 +1,4 @@
+import {collections} from '../data/collections.js';
 import Head from "next/head";
 import Link from "next/link";
 import Header from "../components/header/header.jsx";
@@ -22,11 +23,12 @@ export async function getStaticProps(){
     const choice=rows.find(p=>p.image && p.availability!=="out_of_stock" && p.title.includes(needle)) || rows.find(p=>p.image && p.availability!=="out_of_stock") || rows.find(p=>p.image);
     return choice?{id,label,total:rows.length,product:pick(choice)}:null;
   }).filter(Boolean);
-  const series=["Hot Wheels","Star Wars","One Piece","Pokémon","Batman","Fast & Furious","Initial D","Transformers"];
-  const picks=series.map(name=>{
+  const series=Object.keys(collections);
+  const picks=series.map(slug=>{
+    const [name]=collections[slug];
     const rows=products.filter(p=>p.franchises.includes(name)&&p.image&&p.availability!=="out_of_stock");
     const chosen=rows[Math.floor(Date.now()/86400000)%rows.length];
-    return chosen?{...pick(chosen),name}:null;
+    return chosen?{...pick(chosen),name,slug}:null;
   }).filter(Boolean);
   const hero=products.find(p=>p.sourceId==="awin:87779:45084604513")||products.find(p=>p.image);
   return {props:{groups,picks,hero:pick(hero),count:products.length},revalidate:3600};
@@ -59,7 +61,7 @@ export default function Home({groups,picks,hero,count}){
       <div className={s.heading}><h2>Franchise picks</h2></div>
       <p className={s.note}>We may earn a commission on qualifying purchases. Check the store for current prices and stock.</p>
       <div className={s.picks}>{picks.map(p=><article key={p.name}>
-        <Link href={"/catalog?franchise="+encodeURIComponent(p.name)}>{p.name} →</Link>
+        <Link href={"/collections/"+p.slug}>{p.name} →</Link>
         <a href={"/api/visit?id="+encodeURIComponent(p.id)} rel="sponsored noreferrer" target="_blank">
           <img loading="lazy" src={p.image} alt=""/><small>{p.merchant}</small><strong>{p.title}</strong><b>{p.price} ↗</b>
         </a></article>)}</div>

@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
 Disallow: /api/affiliate/fetch
 Disallow: /api/affiliate/stats
 
-Sitemap: https://dealhuntify.com/sitemap.xml
+Sitemap: https://www.dealhuntify.com/sitemap.xml

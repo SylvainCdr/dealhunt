@@ -13,7 +13,9 @@ export default async function handler(req,res){
       [clicks,top]=await Promise.all([aggregate("merchant"),aggregate("title")]);
     }catch{clicks=null}
   }
-  res.json({checked:data.fetchedAt,top,shops:Object.entries(data.merchants).map(([id,name])=>{
+  const picks = Object.keys(data.merchants).map(id=>data.products.find(p=>p.merchant===id && p.availability==="in_stock" && p.currency==="USD" && p.price)).filter(Boolean);
+  const digest = ["This week on Dealhuntify",...picks.map(p=>p.title+" — $"+p.price.toFixed(2)+"\nhttps://www.dealhuntify.com/catalog?q="+encodeURIComponent(p.title.slice(0,42))),"Check the store for price and availability. We may earn commissions from qualifying purchases."].join("\n\n");
+  res.json({cronConfigured:Boolean(process.env.CRON_SECRET?.trim()),digest,checked:data.fetchedAt,top,shops:Object.entries(data.merchants).map(([id,name])=>{
     const rows=data.products.filter(p=>p.merchant===id);
     return {id,name,status:data.feeds?.find(f=>f.merchant===id)?.status??"À vérifier",count:rows.length,
       monetized:rows.filter(p=>p.tracked).length, clicks:clicks?(clicks.find(c=>c._id===id)?.clicks??0):null};
