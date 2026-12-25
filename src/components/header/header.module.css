@@ -41,3 +41,4 @@
 .navLink:hover {
   color: #fff;
 }
+@media(max-width:540px){.header{padding:0 10px}.nav{gap:9px}.navLink{font-size:12px}.logo{font-size:16px}}

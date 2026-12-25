@@ -108,7 +108,12 @@ async function signedRequest(method, path, payload) {
     body,
   });
 
-  return res.json();
+  const data = await res.json();
+  if (!res.ok) {
+    console.error("Amazon PA-API error", res.status, data);
+    return null;
+  }
+  return data;
 }
 
 export async function searchAmazonProducts({
@@ -117,8 +122,13 @@ export async function searchAmazonProducts({
   pageNum = 1,
 }) {
   const partnerTag = process.env.AMAZON_PARTNER_TAG;
-  if (!partnerTag) {
-    console.warn("AMAZON_PARTNER_TAG not set");
+  const accessKey = process.env.AMAZON_ACCESS_KEY;
+  const secretKey = process.env.AMAZON_SECRET_KEY;
+
+  if (!partnerTag || !accessKey || !secretKey) {
+    console.warn(
+      "Amazon PA-API credentials missing. Set AMAZON_ACCESS_KEY, AMAZON_SECRET_KEY, AMAZON_PARTNER_TAG in .env",
+    );
     return [];
   }
 

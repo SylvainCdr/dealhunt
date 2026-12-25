@@ -13,7 +13,7 @@ export const connectDB = async () => {
     const uri = process.env.MONGODB_URI;
     if (!uri) throw new Error("MONGODB_URI is not defined");
 
-    cached.promise = mongoose.connect(uri).then((m) => m);
+    cached.promise = mongoose.connect(uri).catch(error => { cached.promise = null; throw error; });
   }
 
   cached.conn = await cached.promise;

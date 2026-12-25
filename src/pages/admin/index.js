@@ -2,6 +2,8 @@
 // Protected by ADMIN_SECRET (entered in the UI)
 import { useState, useEffect, useCallback } from "react";
 import Head from "next/head";
+import { useRouter } from "next/router";
+import AwinPreview from "../../components/AwinPreview";
 import styles from "./admin.module.css";
 
 const CATEGORIES = [
@@ -31,6 +33,8 @@ const emptyForm = {
 };
 
 export default function AdminPage() {
+  const router = useRouter();
+  const preview = router.query.preview === "awin";
   const [secret, setSecret] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
 
@@ -53,6 +57,8 @@ export default function AdminPage() {
 
   // Stats
   const [stats, setStats] = useState(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
 
   const headers = {
     "Content-Type": "application/json",
@@ -83,22 +89,28 @@ export default function AdminPage() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch("/api/affiliate/stats");
-      setStats(await res.json());
+      const res = await fetch("/api/affiliate/stats",{headers:{"x-admin-secret":secret}});
+      if(res.ok) setStats(await res.json());
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [secret]);
 
   useEffect(() => {
-    if (authenticated) {
+    if (authenticated && !preview) {
       fetchDeals();
       fetchStats();
     }
-  }, [authenticated, fetchDeals, fetchStats]);
+  }, [authenticated, fetchDeals, fetchStats, preview]);
 
-  const login = () => {
-    if (secret.trim()) setAuthenticated(true);
+  const [authError, setAuthError] = useState("");
+  const login = async () => {
+    setAuthError("");
+    try {
+      const response=await fetch("/api/admin/session",{method:"POST",headers});
+      if(!response.ok) return setAuthError("Accès refusé. Vérifiez le secret de cet environnement.");
+      setAuthenticated(true);
+    } catch {setAuthError("Connexion impossible. Réessayez.");}
   };
 
   // Create or update deal
@@ -169,6 +181,30 @@ export default function AdminPage() {
     }
   };
 
+  // Trigger affiliate sync (AliExpress/Amazon/eBay/Awin)
+  const handleFetchAffiliate = async () => {
+    setSyncing(true);
+    setSyncMessage("");
+    try {
+      const res = await fetch("/api/admin/fetch", {
+        method: "POST",
+        headers,
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Fetch failed");
+
+      setSyncMessage(
+        `Sync OK: AE=${data.results.aliexpress.inserted}/${data.results.aliexpress.updated}, AMZ=${data.results.amazon.inserted}/${data.results.amazon.updated}, eBay=${data.results.ebay.inserted}/${data.results.ebay.updated}, Awin=${data.results.awin.inserted}/${data.results.awin.updated}, removed=${data.removed}`,
+      );
+      fetchDeals();
+      fetchStats();
+    } catch (err) {
+      setSyncMessage(`Sync failed: ${err.message}`);
+    }
+    setSyncing(false);
+  };
+
   // Toggle featured
   const toggleFeatured = async (id, current) => {
     await fetch("/api/affiliate/featured", {
@@ -205,6 +241,9 @@ export default function AdminPage() {
     setFormOpen(true);
   };
 
+  if (authenticated && preview) {
+    return <AwinPreview secret={secret} logout={() => {setAuthenticated(false);setSecret(String());}} back={() => router.push("/admin")} />;
+  }
   // Login screen
   if (!authenticated) {
     return (
@@ -214,7 +253,7 @@ export default function AdminPage() {
         </Head>
         <div className={styles.loginWrap}>
           <div className={styles.loginBox}>
-            <h1>🔒 Admin</h1>
+            <h1>{preview ? "Awin · Aperçu privé" : "🔒 Admin"}</h1>
             <input
               type="password"
               placeholder="Admin secret..."
@@ -223,6 +262,7 @@ export default function AdminPage() {
               onKeyDown={(e) => e.key === "Enter" && login()}
               className={styles.input}
             />
+            {authError && <p role="alert">{authError}</p>}
             <button onClick={login} className={styles.btnPrimary}>
               Enter
             </button>
@@ -241,7 +281,7 @@ export default function AdminPage() {
       <div className={styles.layout}>
         {/* Sidebar */}
         <aside className={styles.sidebar}>
-          <h2 className={styles.sidebarTitle}>🔥 DealHunt Admin</h2>
+          <h2 className={styles.sidebarTitle}>Dealhuntify Admin</h2>
 
           {stats && (
             <div className={styles.statsBox}>
@@ -257,6 +297,11 @@ export default function AdminPage() {
           )}
 
           <nav className={styles.sidebarNav}>
+            {(
+              <button className={styles.btnSecondary} onClick={() => router.push("/admin?preview=awin")}>
+                Catalogue privé Awin
+              </button>
+            )}
             <button
               className={styles.btnPrimary}
               onClick={() => {
@@ -267,21 +312,29 @@ export default function AdminPage() {
             >
               + Add Deal
             </button>
+            <button
+              className={styles.btnSecondary}
+              onClick={handleFetchAffiliate}
+              disabled={syncing}
+            >
+              {syncing ? "Syncing..." : "Sync Affiliate Feeds"}
+            </button>
             <a
               href="/deals"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.sidebarLink}
             >
-              View Site →
+              Voir le site →
             </a>
-          </nav>
+          <button className={styles.btnSecondary} onClick={()=>{setSecret("");setAuthenticated(false);setStats(null);}}>Déconnexion</button></nav>
         </aside>
 
         {/* Main content */}
         <main className={styles.main}>
           {/* Message */}
           {message && <div className={styles.message}>{message}</div>}
+          {syncMessage && <div className={styles.message}>{syncMessage}</div>}
 
           {/* Add/Edit Form */}
           {formOpen && (

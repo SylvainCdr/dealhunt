@@ -1,0 +1,6 @@
+.env*
+.awin-preview/
+.git/
+.next/
+node_modules/
+**/*.test.js

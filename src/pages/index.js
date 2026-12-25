@@ -84,7 +84,7 @@ export default function Home() {
             <Link href="/deals" className={styles.ctaPrimary}>
               Browse All Deals →
             </Link>
-            <Link href="/deals?featured=true" className={styles.ctaSecondary}>
+            <Link href="/catalog" className={styles.ctaSecondary}>Collector catalog →</Link><Link href="/deals?featured=true" className={styles.ctaSecondary}>
               ★ Staff Picks
             </Link>
           </div>

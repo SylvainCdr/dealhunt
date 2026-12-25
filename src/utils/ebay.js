@@ -2,7 +2,11 @@
 // Docs: https://developer.ebay.com/api-docs/buy/browse/overview.html
 // Sign up: https://developer.ebay.com/signin
 
-const EBAY_API_BASE = "https://api.ebay.com";
+const EBAY_ENV = process.env.EBAY_ENV || "sandbox";
+const EBAY_API_BASE =
+  EBAY_ENV === "production"
+    ? "https://api.ebay.com"
+    : "https://api.sandbox.ebay.com";
 
 // Get OAuth token (Client Credentials flow)
 let cachedToken = null;
@@ -33,7 +37,8 @@ async function getEbayToken() {
   });
 
   if (!res.ok) {
-    console.error("eBay token error:", res.status, await res.text());
+    const errText = await res.text();
+    console.error("eBay token error:", res.status, errText);
     return null;
   }
 
@@ -83,13 +88,12 @@ export async function searchEbayProducts({
   }
 
   try {
-    const res = await fetch(
-      `${EBAY_API_BASE}/buy/browse/v1/item_summary/search?${params}`,
-      { headers },
-    );
+    const url = `${EBAY_API_BASE}/buy/browse/v1/item_summary/search?${params}`;
+    const res = await fetch(url, { headers });
 
     if (!res.ok) {
-      console.error("eBay search error:", res.status);
+      const errText = await res.text();
+      console.error("eBay search error:", res.status, errText);
       return [];
     }
 

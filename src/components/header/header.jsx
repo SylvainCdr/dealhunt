@@ -12,7 +12,7 @@ export default function Header() {
           <Link href="/deals" className={styles.navLink}>
             Deals
           </Link>
-          <Link href="/deals?featured=true" className={styles.navLink}>
+          <Link href="/catalog" className={styles.navLink}>Catalog</Link><Link href="/deals?featured=true" className={styles.navLink}>
             ★ Picks
           </Link>
           <Link href="/blog" className={styles.navLink}>

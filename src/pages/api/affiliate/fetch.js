@@ -80,17 +80,7 @@ async function upsertDeals(deals) {
   return { inserted, updated };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  // Verify cron secret
-  const cronSecret = req.headers["x-cron-secret"] || req.query.secret;
-  if (cronSecret !== process.env.CRON_SECRET) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
+export async function runAffiliateFetch() {
   await connectDB();
 
   const results = {
@@ -190,14 +180,31 @@ export default async function handler(req, res) {
 
   // 4. Remove deals older than 7 days that haven't been updated
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const removed = await Deal.deleteMany({
+  const removed = await Deal.updateMany({
+    source: { $in: ["awin","aliexpress","amazon","ebay"] }, active:true,
     updatedAt: { $lt: sevenDaysAgo },
     featured: false,
-  });
+  }, { $set:{active:false} });
 
-  return res.status(200).json({
-    success: true,
-    results,
-    removed: removed.deletedCount,
-  });
+  return { results, removed: removed.modifiedCount };
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // Verify cron secret
+  const cronSecret = req.headers["x-cron-secret"];
+  if (!cronSecret || cronSecret !== process.env.CRON_SECRET) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const data = await runAffiliateFetch();
+    return res.status(200).json({ success: true, ...data });
+  } catch (err) {
+    console.error("Affiliate fetch error:", err);
+    return res.status(500).json({ error: err.message || "Fetch failed" });
+  }
 }

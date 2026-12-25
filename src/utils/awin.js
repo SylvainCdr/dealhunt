@@ -4,28 +4,87 @@
 // Awin provides CSV/XML product feeds per advertiser
 // You download feeds and import them into your DB
 
+import { gunzipSync } from "zlib";
+
 const AWIN_API_BASE = "https://productdata.awin.com";
 
-export async function fetchAwinFeed({ advertiserId, feedId }) {
+function parseCsv(text) {
+  const lines = text
+    .trim()
+    .split(/\r?\n/)
+    .filter((line) => line.trim().length > 0);
+
+  if (!lines.length) return [];
+
+  const headers = lines[0]
+    .split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)
+    .map((h) => h.trim().replace(/^"|"$/g, ""));
+
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const rowValues = lines[i].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+    if (rowValues.length !== headers.length) continue;
+
+    const row = {};
+    for (let j = 0; j < headers.length; j++) {
+      let value = rowValues[j].trim();
+      if (value.startsWith("\"") && value.endsWith("\"")) {
+        value = value.slice(1, -1);
+      }
+      row[headers[j]] = value;
+    }
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+export async function fetchAwinFeed({ advertiserId, feedId } = {}) {
   const apiKey = process.env.AWIN_API_KEY;
   const publisherId = process.env.AWIN_PUBLISHER_ID;
+  const feedUrl = process.env.AWIN_FEED_URL;
 
-  if (!apiKey || !publisherId) {
-    console.warn("Awin credentials not configured");
+  if (!publisherId) {
+    console.warn("Awin publisher ID not configured");
     return [];
   }
 
-  // Awin product feed URL format
-  const feedUrl = `${AWIN_API_BASE}/datafeed/list/apikey/${apiKey}`;
-
   try {
-    const res = await fetch(feedUrl);
-    if (!res.ok) {
-      console.error("Awin feed fetch failed:", res.status);
+    if (feedUrl) {
+      const res = await fetch(feedUrl);
+      if (!res.ok) {
+        console.error("Awin feed URL fetch failed:", res.status);
+        return [];
+      }
+
+      const contentType = res.headers.get("content-type") || "";
+      const buffer = await res.arrayBuffer();
+      let csvText;
+
+      if (feedUrl.endsWith(".gz") || contentType.includes("gzip")) {
+        const gunzipped = gunzipSync(Buffer.from(buffer));
+        csvText = gunzipped.toString("utf8");
+      } else {
+        csvText = new TextDecoder("utf-8").decode(buffer);
+      }
+
+      return parseCsv(csvText);
+    }
+
+    if (!apiKey) {
+      console.warn("Awin API key not configured");
       return [];
     }
-    const data = await res.json();
-    return data || [];
+
+    // Awin product feed URL format
+    const fallbackUrl = `${AWIN_API_BASE}/datafeed/list/apikey/${apiKey}`;
+    const resp = await fetch(fallbackUrl);
+    if (!resp.ok) {
+      console.error("Awin feed fetch failed:", resp.status);
+      return [];
+    }
+    return (await resp.json()) || [];
   } catch (err) {
     console.error("Awin fetch error:", err.message);
     return [];
