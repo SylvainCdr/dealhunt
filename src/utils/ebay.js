@@ -1,8 +1,9 @@
+import {productionGaps,eligibleListing} from "./epn.js";
 // eBay Partner Network integration via Browse API
 // Docs: https://developer.ebay.com/api-docs/buy/browse/overview.html
 // Sign up: https://developer.ebay.com/signin
 
-const EBAY_ENV = process.env.EBAY_ENV || "sandbox";
+const EBAY_ENV = process.env.EBAY_ENV?.trim() || "sandbox";
 const EBAY_API_BASE =
   EBAY_ENV === "production"
     ? "https://api.ebay.com"
@@ -15,8 +16,8 @@ let tokenExpiry = 0;
 async function getEbayToken() {
   if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
 
-  const clientId = process.env.EBAY_CLIENT_ID;
-  const clientSecret = process.env.EBAY_CLIENT_SECRET;
+  const clientId = process.env.EBAY_CLIENT_ID?.trim();
+  const clientSecret = process.env.EBAY_CLIENT_SECRET?.trim();
 
   if (!clientId || !clientSecret) {
     console.warn("eBay credentials not configured");
@@ -37,8 +38,8 @@ async function getEbayToken() {
   });
 
   if (!res.ok) {
-    const errText = await res.text();
-    console.error("eBay token error:", res.status, errText);
+    
+    console.error("eBay token error:", res.status);
     return null;
   }
 
@@ -55,16 +56,17 @@ export async function searchEbayProducts({
   limit = 50,
   offset = 0,
 }) {
+  if (productionGaps().length) return [];
   const token = await getEbayToken();
   if (!token) return [];
 
-  const affiliateCampaignId = process.env.EBAY_CAMPAIGN_ID || "";
+  const affiliateCampaignId = process.env.EBAY_CAMPAIGN_ID?.trim() || "";
 
   const params = new URLSearchParams({
     q: keywords,
     limit: String(Math.min(limit, 200)),
     offset: String(offset),
-    filter: "deliveryCountry:US,priceCurrency:USD,conditionIds:{1000}", // New items
+    filter: "deliveryCountry:US,buyingOptions:{FIXED_PRICE},conditionIds:{1000}", // New items
     sort: "price",
     fieldgroups: "EXTENDED",
   });
@@ -92,15 +94,15 @@ export async function searchEbayProducts({
     const res = await fetch(url, { headers });
 
     if (!res.ok) {
-      const errText = await res.text();
-      console.error("eBay search error:", res.status, errText);
+      
+      console.error("eBay search error:", res.status);
       return [];
     }
 
     const data = await res.json();
     if (!data.itemSummaries) return [];
 
-    return data.itemSummaries
+    return data.itemSummaries.filter(eligibleListing)
       .map((item) => {
         const price = parseFloat(item.price?.value || 0);
         const originalPrice = item.marketingPrice?.originalPrice
@@ -125,12 +127,10 @@ export async function searchEbayProducts({
             originalPrice && originalPrice > price ? originalPrice : null,
           discount,
           currency: "USD",
-          affiliateUrl: item.itemAffiliateWebUrl || item.itemWebUrl || "",
+          affiliateUrl: item.itemAffiliateWebUrl,
           category: category || "general",
           rating: null,
-          orders: item.buyingOptions?.includes("AUCTION")
-            ? null
-            : parseInt(item.topRatedBuyingExperience ? "100" : "0"),
+          orders: null,
         };
       })
       .filter((p) => p.affiliateUrl && p.title && p.price > 0);
