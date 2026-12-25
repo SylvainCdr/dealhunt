@@ -1,7 +1,7 @@
 {
     "crons": [
         {
-            "path": "/api/affiliate/fetch",
+            "path": "/api/admin/catalog-sync",
             "schedule": "0 0 * * *"
         }
     ]

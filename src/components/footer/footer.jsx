@@ -19,9 +19,9 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.col}>
-          <h4 className={styles.colTitle}>🔥 DealHunt</h4>
+          <h4 className={styles.colTitle}>Dealhuntify</h4>
           <p className={styles.colText}>
-            The best deals from AliExpress, Amazon & more — updated daily.
+            Gaming gear, cards and collectibles across US stores.
           </p>
         </div>
 
@@ -71,9 +71,9 @@ export default function Footer() {
       </div>
 
       <div className={styles.bottom}>
-        <p>© {new Date().getFullYear()} DealHunt. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Dealhuntify. All rights reserved.</p>
         <p className={styles.disclaimer}>
-          DealHunt earns commissions from qualifying purchases through affiliate
+          Dealhuntify may earn commissions from qualifying purchases through affiliate
           links. Prices are subject to change.
         </p>
       </div>

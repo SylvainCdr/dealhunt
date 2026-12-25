@@ -32,7 +32,7 @@ export default function Newsletter() {
       <div className={styles.container}>
         <div className={styles.success}>
           <span className={styles.successIcon}>✓</span>
-          <p>You're in! We'll send you the best deals every week.</p>
+          <p>You’re on the list.</p>
         </div>
       </div>
     );
@@ -43,7 +43,7 @@ export default function Newsletter() {
       <div className={styles.content}>
         <h3 className={styles.title}>📬 Get the Best Deals in Your Inbox</h3>
         <p className={styles.subtitle}>
-          Weekly roundup of the hottest deals — no spam, unsubscribe anytime.
+          Join the waitlist for our weekly collector’s digest.
         </p>
         <form onSubmit={handleSubmit} className={styles.form}>
           <input

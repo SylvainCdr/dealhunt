@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import {connectDB} from "../../../utils/database.js";
-import published from "../../../data/catalog.json";
+import {inventory} from "../../../utils/inventory.js";
 import fs from "node:fs";
 import path from "node:path";
 import { universes } from "../../../utils/awinClassify.js";
@@ -32,7 +32,7 @@ export default async function handler(req,res) {
     return res.status(401).json({error:"Secret administrateur incorrect."});
   if (!["GET","PATCH"].includes(req.method)) return res.status(405).end();
   try {
-    const { products, merchants, fetchedAt } = local ? catalog() : published;
+    const { products, merchants, fetchedAt } = local ? catalog() : await inventory();
     const collection = local ? null : (await connectDB(), mongoose.connection.collection("catalogReviews"));
     const edits = local ? (fs.existsSync(overrides) ? read(overrides) : {}) :
       Object.fromEntries((await collection.find({}).toArray()).map(({_id,...edit})=>[_id,edit]));

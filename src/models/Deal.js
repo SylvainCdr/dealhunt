@@ -32,6 +32,7 @@ const DealSchema = new mongoose.Schema({
   // Nombre de clics trackés
   clicks: { type: Number, default: 0 },
   // Actif ou non (pour masquer sans supprimer)
+  expiredBySync:Boolean,
   active: { type: Boolean, default: true },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },

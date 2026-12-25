@@ -1,0 +1,13 @@
+.dark.dark{color:white;background:#10101c}
+.dark.dark p,.dark.dark small{color:#c3c4db}
+.dark.dark article{background:#202034;border-color:#35354f}
+.dark.dark article>div:first-child{position:relative}
+.dark.dark article>div:last-child{border:0}
+.dark.dark article a{color:#c5f96a;font-weight:700}
+.dark.dark article span{color:#29283e}
+.dark.dark label{color:#22223a}
+.dark.dark .heart{position:absolute;right:9px;top:10px;font-size:23px;border-radius:50%;width:40px;height:40px;padding:0}
+.dark.dark button[aria-pressed=true]{background:#c5f96a;color:#161625;border-color:#c5f96a}
+.dark.dark h1{letter-spacing:-1.6px}
+.dark.dark [role=alert]{color:#71242e}
+

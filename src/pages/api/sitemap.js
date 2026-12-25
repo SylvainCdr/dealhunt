@@ -6,13 +6,14 @@ import Deal from "../../models/Deal.js";
 export default async function handler(req, res) {
   await connectDB();
 
-  const baseUrl = process.env.SITE_URL || "https://dealhuntify.com";
+  const baseUrl = process.env.SITE_URL || "https://www.dealhuntify.com";
 
   // Get all categories
   const categories = await Deal.distinct("category", { active: true });
 
   // Static pages
   const staticPages = [
+    {url:"/catalog", priority:"0.95",changefreq:"daily"},
     { url: "/", priority: "1.0", changefreq: "daily" },
     { url: "/deals", priority: "0.9", changefreq: "hourly" },
     { url: "/blog", priority: "0.8", changefreq: "weekly" },

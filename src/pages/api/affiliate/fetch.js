@@ -61,9 +61,10 @@ async function upsertDeals(deals) {
     try {
       const result = await Deal.findOneAndUpdate(
         { sourceId: deal.sourceId, source: deal.source },
-        { ...deal, updatedAt: new Date() },
+        { $set:{ ...deal, updatedAt: new Date() } },
         { upsert: true, new: true },
       );
+      if(result.expiredBySync) await Deal.updateOne({_id:result._id},{$set:{active:true,expiredBySync:false}});
       if (result.createdAt.getTime() === result.updatedAt.getTime()) {
         inserted++;
       } else {
@@ -181,10 +182,10 @@ export async function runAffiliateFetch() {
   // 4. Remove deals older than 7 days that haven't been updated
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const removed = await Deal.updateMany({
-    source: { $in: ["awin","aliexpress","amazon","ebay"] }, active:true,
+    source: { $in: ["awin","aliexpress","amazon","ebay"] }, active:true, expiredBySync: { $ne:true },
     updatedAt: { $lt: sevenDaysAgo },
     featured: false,
-  }, { $set:{active:false} });
+  }, { $set:{active:false,expiredBySync:true} });
 
   return { results, removed: removed.modifiedCount };
 }

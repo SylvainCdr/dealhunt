@@ -1,3 +1,4 @@
+import Partners from "../../components/Partners";
 // pages/admin/index.js — Admin dashboard for managing deals
 // Protected by ADMIN_SECRET (entered in the UI)
 import { useState, useEffect, useCallback } from "react";
@@ -331,7 +332,7 @@ export default function AdminPage() {
         </aside>
 
         {/* Main content */}
-        <main className={styles.main}>
+        <main className={styles.main}><Partners secret={secret}/>
           {/* Message */}
           {message && <div className={styles.message}>{message}</div>}
           {syncMessage && <div className={styles.message}>{syncMessage}</div>}

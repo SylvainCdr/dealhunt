@@ -84,9 +84,9 @@ export function normalize(row, merchant) {
   };
 }
 
-export async function collect(env, selected = merchants) {
-  const publisher = env.AWIN_PUBLISHER_ID;
-  const key = env.AWIN_FEED_URL?.match(/\/apikey\/([a-zA-Z0-9_-]+)\//)?.[1];
+export async function collect(env, selected = merchants, tracking = false) {
+  const publisher = env.AWIN_PUBLISHER_ID?.trim();
+  const key = env.AWIN_DATAFEED_KEY?.trim() || env.AWIN_FEED_URL?.match(/\/apikey\/([a-zA-Z0-9_-]+)\//)?.[1];
   if (!key || !/^\d+$/.test(publisher || "")) throw Error("Configuration Awin manquante");
   const list = await download(new URL("https://ui.awin.com/productdata-darwin-download/publisher/" +
     publisher + "/" + key + "/1/feedList"));
@@ -98,7 +98,15 @@ export async function collect(env, selected = merchants) {
     feeds.push({ merchant, name: f["Advertiser Name"], status: f["Membership Status"],
       format: f["Datafeed Format"], feedId: f["Feed ID"], expected: Number(f["No of products"]),
       count: rows.length, updated: f["Last Imported"] });
-    for (const row of rows) products.push(normalize(row, merchant));
+    for (const row of rows) {
+      const product = normalize(row, merchant);
+      if (tracking && f["Membership Status"] === "Joined" && row.aw_deep_link) {
+        const u = new URL(row.aw_deep_link);
+        if (["https://www.awin1.com","https://awin1.com"].includes(u.origin) && !u.username && !u.password)
+          product.tracked = u.href;
+      }
+      products.push(product);
+    }
   }
   return { fetchedAt: new Date().toISOString(), feeds, products };
 }
