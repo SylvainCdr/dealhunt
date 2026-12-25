@@ -28,7 +28,7 @@ export default async function handler(req,res) {
   res.setHeader("Cache-Control","private, no-store");
   res.setHeader("X-Robots-Tag","noindex, nofollow");
   const local = process.env.NODE_ENV === "development";
-  if (!process.env.ADMIN_SECRET || req.headers["x-admin-secret"] !== process.env.ADMIN_SECRET)
+  if (!process.env.ADMIN_SECRET?.trim() || req.headers["x-admin-secret"] !== process.env.ADMIN_SECRET?.trim())
     return res.status(401).json({error:"Secret administrateur incorrect."});
   if (!["GET","PATCH"].includes(req.method)) return res.status(405).end();
   try {

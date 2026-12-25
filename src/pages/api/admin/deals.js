@@ -6,7 +6,7 @@ import Deal from "../../../models/Deal.js";
 
 function checkAuth(req) {
   const secret = req.headers["x-admin-secret"];
-  return secret && secret === process.env.ADMIN_SECRET;
+  return secret && secret === process.env.ADMIN_SECRET?.trim();
 }
 
 export default async function handler(req, res) {

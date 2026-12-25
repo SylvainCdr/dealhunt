@@ -2,7 +2,7 @@ import { connectDB } from "../../utils/database.js";
 import Product from "../../models/Product.js";
 
 export default async function handler(req, res) {
-  if(req.method!=="POST" || !process.env.ADMIN_SECRET || req.headers["x-admin-secret"]!==process.env.ADMIN_SECRET) return res.status(403).end();
+  if(req.method!=="POST" || !process.env.ADMIN_SECRET?.trim() || req.headers["x-admin-secret"]!==process.env.ADMIN_SECRET?.trim()) return res.status(403).end();
   await connectDB();
 
   const p = await Product.create({

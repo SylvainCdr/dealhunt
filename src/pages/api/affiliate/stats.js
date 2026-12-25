@@ -12,7 +12,7 @@ export default async function handler(req, res) {
 
   // Simple admin protection
   const adminSecret = req.headers["x-admin-secret"];
-  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET?.trim()) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

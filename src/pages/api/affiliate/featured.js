@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
       // Simple admin protection via secret
       const adminSecret = req.headers["x-admin-secret"];
-      if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+      if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET?.trim()) {
         return res.status(401).json({ error: "Unauthorized" });
       }
 
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     // POST manual deal creation
     if (req.method === "PUT") {
       const adminSecret = req.headers["x-admin-secret"];
-      if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+      if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET?.trim()) {
         return res.status(401).json({ error: "Unauthorized" });
       }
 

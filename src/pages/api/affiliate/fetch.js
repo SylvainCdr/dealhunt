@@ -197,7 +197,7 @@ export default async function handler(req, res) {
 
   // Verify cron secret
   const cronSecret = req.headers["x-cron-secret"];
-  if (!cronSecret || cronSecret !== process.env.CRON_SECRET) {
+  if (!cronSecret || cronSecret !== process.env.CRON_SECRET?.trim()) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 

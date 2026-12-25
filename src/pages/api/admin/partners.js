@@ -1,7 +1,7 @@
 import {inventory,collection} from "../../../utils/inventory.js";
 export default async function handler(req,res){
   res.setHeader("Cache-Control","no-store");
-  if(!process.env.ADMIN_SECRET||req.headers["x-admin-secret"]!==process.env.ADMIN_SECRET)return res.status(401).end();
+  if(!process.env.ADMIN_SECRET?.trim()||req.headers["x-admin-secret"]!==process.env.ADMIN_SECRET?.trim())return res.status(401).end();
   if(req.method!=="GET")return res.status(405).end();
   const data=await inventory();
   const since=new Date(Date.now()-29*86400000).toISOString().slice(0,10);
