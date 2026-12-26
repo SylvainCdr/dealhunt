@@ -36,7 +36,7 @@ export default async function handler(req, res) {
       discount: { discount: -1 },
     };
 
-    const sortBy = sortOptions[sort] || sortOptions.newest;
+    const sortBy = { ...(sortOptions[sort] || sortOptions.newest), _id: -1 };
     const pageNum = Math.max(1, parseInt(page));
     const pageSize = Math.min(50, Math.max(1, parseInt(limit)));
     const skip = (pageNum - 1) * pageSize;
