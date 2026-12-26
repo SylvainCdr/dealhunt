@@ -4,8 +4,8 @@ import {prepare} from "./inventory.js";
 
 const raw={feeds:[{merchant:"101221",count:1,expected:1,status:"Not Joined",name:"Test"}],
  fetchedAt:"2026-12-25T10:00:00Z",
- products:[{sourceId:"1",merchant:"101221",title:"Gaming chair",currency:"USD",price:100,
- salePrice:70,availability:"in_stock",shop:"https://dowinx.com",tracked:"https://www.awin1.com/test"}]};
+ products:[{sourceId:"awin:101221:1",merchant:"101221",title:"Gaming chair",currency:"USD",price:100,
+ salePrice:70,availability:"in_stock",shop:"https://dowinx.com",tracked:"https://www.awin1.com/pclick.php?p=1&a=2826332&m=101221"}]};
 test("refuse an incomplete feed before any database write",()=>{
  assert.throws(()=>prepare({...raw,products:[]}));
  assert.throws(()=>prepare({...raw,products:[{}]}));

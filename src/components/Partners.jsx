@@ -21,8 +21,8 @@ export default function Partners({secret}) {
     <h2>Partenaires Awin</h2>
     {data&&<><p>Tâche quotidienne {data.cronConfigured?'configurée':'non configurée'} · Dernier catalogue · {new Date(data.checked).toLocaleString("fr-FR")}</p>
     <table style={{width:"100%",textAlign:"left",lineHeight:2,minWidth:580}}>
-      <thead><tr><th>Marchand</th><th>Adhésion</th><th>Produits</th><th>Liens affiliés</th><th>Clics · 30 j</th></tr></thead>
-      <tbody>{data.shops.map(p=><tr key={p.id}><td><a style={{color:"#4937bd"}} href={"https://ui.awin.com/merchant-profile/"+p.id} target="_blank" rel="noreferrer">{p.name} ↗</a></td><td>{p.status==="Not Joined"?"Non inscrit":p.status}</td><td>{p.count}</td><td>{p.monetized}</td><td>{p.clicks??"—"}</td></tr>)}</tbody>
+      <thead><tr><th>Marchand</th><th>Adhésion</th><th>Produits</th><th>Liens affiliés</th><th>Clics · 30 j</th><th>Vers Awin · 30 j</th></tr></thead>
+      <tbody>{data.shops.map(p=><tr key={p.id}><td><a style={{color:"#4937bd"}} href={"https://ui.awin.com/merchant-profile/"+p.id} target="_blank" rel="noreferrer">{p.name} ↗</a></td><td>{p.status==="Not Joined"?"Non inscrit":p.status}</td><td>{p.count}</td><td>{p.monetized}</td><td>{p.clicks??"—"}</td><td>{p.tracked??"—"}</td></tr>)}</tbody>
     </table><AffiliateSetup shops={data.shops} secret={secret}/>
     <details><summary>Brouillon de sélection · aucun envoi</summary><textarea style={{width:"100%",height:210}} readOnly value={data.digest}/></details>
     {data.top.length>0&&<details><summary>Produits les plus consultés · 30 j</summary>{data.top.map(t=><p key={t._id}>{t.clicks} · {t._id}</p>)}</details>}</>}

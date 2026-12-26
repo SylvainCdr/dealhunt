@@ -1,3 +1,4 @@
+import {joined} from "../utils/awinTracking.js";
 import {useState} from "react";
 const topics={
   "87779":"diecast cars and scale models for collectors, including Hot Wheels",
@@ -19,7 +20,7 @@ export default function AffiliateSetup({shops,secret}) {
   }
   return <div style={{margin:"18px 0",lineHeight:1.6}}>
     <details><summary style={{cursor:"pointer"}}>Candidatures Awin · textes à vérifier avant envoi</summary>
-      {shops.filter(p=>p.status!=="Joined").map(p=><div key={p.id} style={{marginTop:16}}>
+      {shops.filter(p=>!joined(p.status)).map(p=><div key={p.id} style={{marginTop:16}}>
         <a style={{color:"#4937bd"}} href={"https://ui.awin.com/merchant-profile/"+p.id} target="_blank" rel="noreferrer">{p.name} ↗</a>
         <textarea readOnly onFocus={e=>e.target.select()} style={{width:"100%",padding:10,height:120}}
           value={"Hello, I run Dealhuntify (https://www.dealhuntify.com/catalog), a France-based publisher serving US shoppers. We would like to feature your "+(topics[p.id]||"products")+" in our searchable catalog and curated collections. We use automated product feeds, direct store links and affiliate disclosures. We plan to promote your products through organic search and on-site recommendations. Please let us know if your program has any specific feed or price display requirements. Thank you!"}/>

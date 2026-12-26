@@ -1,3 +1,4 @@
+import { joined, publisherId, validTracking } from "./awinTracking.js";
 import { parse } from "csv-parse/sync";
 import { gunzipSync } from "node:zlib";
 
@@ -32,10 +33,15 @@ async function download(url) {
   return csv(Buffer.concat(chunks));
 }
 
+const feedIds = {"87779":"115236","101221":"F2056","122958":"F2343","123234":"F2531","124026":"F2594","130509":"F4820"};
 export function selectFeeds(list, selected = merchants) {
   return Array.from(selected, ([id, format]) => {
     const matches = list.filter(f => f["Primary Region"] === "US" &&
       f["Advertiser ID"] === id && f["Datafeed Format"] === format);
+    if (matches.length > 1) {
+      const pinned = matches.filter(f=>f["Feed ID"]===feedIds[id] && feedIds[id]);
+      if (pinned.length===1) return pinned[0];
+    }
     if (matches.length !== 1) throw Error("Flux absent ou ambigu pour " + id);
     return matches[0];
   });
@@ -88,6 +94,7 @@ export async function collect(env, selected = merchants, tracking = false) {
   const publisher = env.AWIN_PUBLISHER_ID?.trim();
   const key = env.AWIN_DATAFEED_KEY?.trim() || env.AWIN_FEED_URL?.match(/\/apikey\/([a-zA-Z0-9_-]+)\//)?.[1];
   if (!key || !/^\d+$/.test(publisher || "")) throw Error("Configuration Awin manquante");
+  if (publisher!==publisherId) throw Error("Éditeur Awin inattendu");
   const list = await download(new URL("https://ui.awin.com/productdata-darwin-download/publisher/" +
     publisher + "/" + key + "/1/feedList"));
   const feeds = [], products = [];
@@ -100,10 +107,9 @@ export async function collect(env, selected = merchants, tracking = false) {
       count: rows.length, updated: f["Last Imported"] });
     for (const row of rows) {
       const product = normalize(row, merchant);
-      if (tracking && f["Membership Status"] === "Joined" && row.aw_deep_link) {
-        const u = new URL(row.aw_deep_link);
-        if (["https://www.awin1.com","https://awin1.com"].includes(u.origin) && !u.username && !u.password)
-          product.tracked = u.href;
+      if (tracking && joined(f["Membership Status"])) {
+        const tracked = validTracking(product,row.aw_deep_link);
+        if (tracked) product.tracked = tracked;
       }
       products.push(product);
     }
