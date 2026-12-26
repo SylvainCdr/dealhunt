@@ -30,17 +30,17 @@ export async function getStaticProps({ params: { slug } }) {
   const { products, merchants, fetchedAt } = await inventory();
   const now = Date.now();
   const awin = now - Date.parse(fetchedAt) < 3 * 86400000
-    ? products.filter(p => p.tracked && validTracking(p) && p.currency === "USD" &&
+    ? products.filter(p => p.tracked && validTracking(p) &&
         ["in_stock", "1"].includes(p.availability) && (!guide.merchant || guide.merchant === p.merchant) &&
         matchesGuide(guide, p.title, p.franchises))
       .map(p => ({
         title: p.title,
-        price: p.savings && (!p.expires || now < p.expires) ? p.salePrice : p.price,
+        price: p.currency === "USD" && p.price > 0
+          ? (p.savings && (!p.expires || now < p.expires) ? p.salePrice : p.price) : null,
         merchant: merchants[p.merchant],
         href: "/api/visit?id=" + encodeURIComponent(p.sourceId),
       }))
-      .filter(p => Number.isFinite(p.price) && p.price > 0)
-      .sort((a, b) => a.price - b.price).slice(0, 5)
+      .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)).slice(0, 5)
     : [];
 
   let ebay = [];
@@ -111,7 +111,7 @@ export default function BuyingGuide({ slug, offers }) {
           {offers.length ? <ul>
             {offers.map(offer => <li key={offer.href}>
               <a href={offer.href} rel="sponsored noopener noreferrer" target="_blank">{offer.title}</a>
-              {" · "}{offer.merchant}{" · "}{usd.format(offer.price)}
+              {" · "}{offer.merchant}{" · "}{offer.price == null ? "Check price on site" : usd.format(offer.price)}
             </li>)}
           </ul> : <p>No matching listings are available right now.</p>}
           <p>
