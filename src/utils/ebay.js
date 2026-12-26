@@ -13,7 +13,7 @@ const EBAY_API_BASE =
 let cachedToken = null;
 let tokenExpiry = 0;
 
-async function getEbayToken() {
+export async function getEbayToken() {
   if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
 
   const clientId = process.env.EBAY_CLIENT_ID?.trim();
@@ -30,6 +30,7 @@ async function getEbayToken() {
 
   const res = await fetch(`${EBAY_API_BASE}/identity/v1/oauth2/token`, {
     method: "POST",
+    signal: AbortSignal.timeout(6000),
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Authorization: `Basic ${credentials}`,
