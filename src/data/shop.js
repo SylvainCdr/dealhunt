@@ -17,3 +17,15 @@ export const ebaySearches = {
 };
 
 export const excludedListing = /\b(?:digital code|online code|code card|code only|empty box|box break|proxy cards?|replica cards?|for parts)\b/i;
+
+export const shopTopics = {
+  "pokemon-elite-trainer-boxes": { parent: "tcg", title: "Pokémon Elite Trainer Boxes", description: "Find physical Pokémon Elite Trainer Boxes by expansion. Check the language, edition and number of packs before comparing US listings.", q: "pokemon elite trainer box", guide: "pokemon-elite-trainer-box" },
+  "one-piece-booster-boxes": { parent: "tcg", title: "One Piece Card Game booster boxes", description: "Browse One Piece booster boxes by set code. Confirm the box is sealed and check the language before comparing prices.", q: "one piece booster box", guide: "one-piece-tcg-booster-box" },
+  "lego-star-wars": { parent: "building-sets", title: "LEGO Star Wars sets", description: "Find LEGO Star Wars sets and compare the set number, minifigures and completed model dimensions.", q: "lego star wars", guide: "lego-star-wars-sets" },
+  "hot-wheels-premium": { parent: "toys-collectibles", title: "Hot Wheels Premium diecast", description: "Browse Hot Wheels Premium listings. Check the series, livery and whether the listing includes a single car or a full assortment.", q: "hot wheels premium", guide: "diecast-model-car-scales" },
+  "gaming-mice": { parent: "gaming-pc", title: "Gaming mice", description: "Find gaming mice for US setups. Compare weight, grip shape and whether a wireless receiver is included.", q: "gaming mouse", guide: "gaming-desk-accessories" },
+  "mechanical-gaming-keyboards": { parent: "gaming-pc", title: "Mechanical gaming keyboards", description: "Browse mechanical keyboards. Compare layout, switch type and connection before choosing a keyboard for your desk.", q: "mechanical keyboard", guide: "gaming-desk-accessories" },
+  "gundam-model-kits": { parent: "anime-manga", title: "Gundam model kits", description: "Find Gunpla kits from US sellers. Check the grade and scale on the box, and whether the seller includes a display stand.", q: "gundam", guide: null },
+};
+
+export const topicEntries = Object.entries(shopTopics);

@@ -2,6 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 import Header from "../../components/header/header.jsx";
 import Footer from "../../components/footer/footer.jsx";
+import { topicEntries } from "../../data/shop.js";
 import { buyingGuides, guideEntries } from "../../data/buyingGuides.js";
 import styles from "../blog/blog.module.css";
 
@@ -119,6 +120,8 @@ export default function BuyingGuide({ slug, offers }) {
             {guide.collection && guide.ebayQuery && " · "}
             {guide.ebayQuery && <Link href="/catalog?merchant=ebay&stock=1">Browse eBay offers</Link>}
           </p>
+          {topicEntries.filter(([, topic]) => topic.guide === slug).map(([key, topic]) =>
+            <p key={key}><Link href={"/shop/" + key}>Shop {topic.title} →</Link></p>)}
           <h2>Related buying guides</h2>
           <ul>{guideEntries.filter(([key]) => key !== slug).map(([key, related]) =>
             <li key={key}><Link href={"/guides/" + key}>{related.title}</Link></li>)}</ul>
