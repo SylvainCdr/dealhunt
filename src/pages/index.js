@@ -1,71 +1,66 @@
-import {collections} from '../data/collections.js';
 import Head from "next/head";
 import Link from "next/link";
 import Header from "../components/header/header.jsx";
 import Footer from "../components/footer/footer.jsx";
-import Newsletter from "../components/newsletter/newsletter.jsx";
+import { guideEntries } from "../data/buyingGuides.js";
+import { shopEntries } from "../data/shop.js";
+import { ProductCards } from "../components/ProductCards.jsx";
 import s from "./home.module.css";
 
-const categories = [
-  ["gaming-pc","Gaming & PC","Gaming Chair"],
-  ["tcg","Trading cards","Elite Trainer Box"],
-  ["anime-manga","Anime & manga","One Piece"],
-  ["building-sets","Building sets","Magnetic Creator"],
-  ["toys-collectibles","Collectibles","Porsche Carrera GT Gray"],
-];
-export async function getStaticProps(){
-  const {inventory}=await import("../utils/inventory.js");
-  const {products,fetchedAt,merchants}=await inventory();
-  const pick=p=>({id:p.sourceId,title:p.title,image:p.image,merchant:merchants[p.merchant],
-    price:p.currency==="USD" && p.price?"$"+p.price.toFixed(2):"Check price"});
-  const groups=categories.map(([id,label,needle])=>{
-    const rows=products.filter(p=>p.universe===id);
-    const choice=rows.find(p=>p.image && p.availability!=="out_of_stock" && p.title.includes(needle)) || rows.find(p=>p.image && p.availability!=="out_of_stock") || rows.find(p=>p.image);
-    return choice?{id,label,total:rows.length,product:pick(choice)}:null;
-  }).filter(Boolean);
-  const series=Object.keys(collections);
-  const picks=series.map(slug=>{
-    const [name]=collections[slug];
-    const rows=products.filter(p=>p.franchises.includes(name)&&p.image&&p.availability!=="out_of_stock");
-    const chosen=rows[Math.floor(Date.now()/86400000)%rows.length];
-    return chosen?{...pick(chosen),name,slug}:null;
-  }).filter(Boolean);
-  const hero=products.find(p=>p.sourceId==="awin:87779:45084604513")||products.find(p=>p.image);
-  return {props:{groups,picks,hero:pick(hero),count:products.length},revalidate:3600};
+export async function getStaticProps() {
+  const { browseCatalog, shopInventory } = await import("../utils/shopCatalog.js");
+  const snapshot = await shopInventory();
+  const sections = shopEntries.map(([slug, section]) => {
+    const { items, total } = browseCatalog(snapshot, { universe: slug, stock: "1" });
+    return { slug, title: section.title, total, image: items.find(p => p.image)?.image || null };
+  });
+  const featured = sections.flatMap(({ slug }) => {
+    const { items } = browseCatalog(snapshot, { universe: slug, merchant: "ebay", stock: "1" });
+    return items.slice(0, 1);
+  }).slice(0, 4);
+  return { props: { sections, featured, merchants: snapshot.merchants }, revalidate: 300 };
 }
-export default function Home({groups,picks,hero,count}){
+
+export default function Home({ sections, featured, merchants }) {
   return <>
-    <Head><title>Dealhuntify — Gaming gear, trading cards & collectibles</title>
-      <meta name="description" content="Browse gaming gear, building sets, trading cards, anime figures and collectibles by franchise or store. Save your favorites on this device."/>
-      <link rel="canonical" href="https://www.dealhuntify.com/"/>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:"Dealhuntify",url:"https://www.dealhuntify.com/"})}}/>
+    <Head>
+      <title>Shop Trading Cards, LEGO & Collectibles Across US Stores | Dealhuntify</title>
+      <meta name="description" content="Find Pokémon and One Piece cards, LEGO sets, anime figures, gaming gear and diecast cars from eBay and US specialty stores. Browse by series, store or price." />
+      <link rel="canonical" href="https://www.dealhuntify.com/" />
+      <meta property="og:title" content="Trading Cards, LEGO & Collectibles | Dealhuntify" />
+      <meta property="og:description" content="Find the right set, series or model across eBay and US specialty stores." />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebSite", name: "Dealhuntify",
+        url: "https://www.dealhuntify.com/", inLanguage: "en-US",
+      }) }} />
     </Head>
-    <Header/>
+    <Header />
     <main className={s.page}>
-      <section className={s.hero}>
-        <div className={s.copy}>
-          <div className={s.eyebrow}>US CATALOG &nbsp; / &nbsp; {count.toLocaleString("en-US")} PRODUCTS</div>
-          <h1>Hunt smarter.<br/><em>Collect more.</em></h1>
-          <p>Find your next collectible, from the gaming desk to the display shelf.</p>
-          <form action="/catalog"><input name="q" aria-label="Search catalog" placeholder="Search products or franchises…"/><button>Search ↗</button></form>
-        </div>
-        <Link href={"/catalog?q="+encodeURIComponent(hero.title.slice(0,27))} className={s.feature}>
-          <b>IN THE SPOTLIGHT</b><img src={hero.image} alt={hero.title} fetchPriority="high"/>
-          <span>{hero.title.split(" ").slice(0,7).join(" ")} ↗</span>
-        </Link>
+      <section className={s.shopHero}>
+        <p>Trading cards · LEGO · Anime · Gaming · Diecast</p>
+        <h1>Find the exact collectible you’re after.</h1>
+        <p>Search eBay and US specialty stores by set, franchise or model. Compare listings before you buy.</p>
+        <form action="/catalog">
+          <input name="q" type="search" aria-label="Search products" placeholder="Try Pokémon, LEGO Star Wars or Hot Wheels" />
+          <button>Search</button>
+        </form>
       </section>
-      <div className={s.heading}><h2>Shop by category</h2><Link href="/catalog">See all →</Link></div>
-      <div className={s.groups}>{groups.map(g=><Link key={g.id} href={"/catalog?universe="+g.id}>
-        <img src={g.product.image} alt=""/><strong>{g.label}</strong><small>{g.total.toLocaleString("en-US")} items</small>
+      <div className={s.heading}><h2>Shop by category</h2><Link href="/catalog">Browse all listings →</Link></div>
+      <div className={s.groups}>{sections.map(section => <Link key={section.slug} href={"/shop/" + section.slug}>
+        {section.image && <img src={section.image} alt="" loading="lazy" />}
+        <strong>{section.title}</strong>
+        <small>{section.total.toLocaleString("en-US")} listings</small>
       </Link>)}</div>
-      <div className={s.heading}><h2>Franchise picks</h2></div>
-      <p className={s.note}>We may earn a commission on qualifying purchases. Check the store for current prices and stock.</p>
-      <div className={s.picks}>{picks.map(p=><article key={p.name}>
-        <Link href={"/collections/"+p.slug}>{p.name} →</Link>
-        <a href={"/api/visit?id="+encodeURIComponent(p.id)} rel="sponsored noreferrer" target="_blank">
-          <img loading="lazy" src={p.image} alt=""/><small>{p.merchant}</small><strong>{p.title}</strong><b>{p.price} ↗</b>
-        </a></article>)}</div>
-      <Newsletter/>
-    </main><Footer/>
-  </>
+      {!!featured.length && <>
+        <div className={s.heading}><h2>Explore eBay listings</h2><Link href="/catalog?merchant=ebay">All eBay listings →</Link></div>
+        <p className={s.note}>As an eBay Partner Network Affiliate, we earn from qualifying purchases.</p>
+        <ProductCards items={featured} merchants={merchants} />
+      </>}
+      <div className={s.heading}><h2>Buying guides</h2><Link href="/blog">All guides →</Link></div>
+      <div className={s.guideLinks}>{guideEntries.map(([slug, guide]) => <Link href={"/guides/" + slug} key={slug}>
+        <strong>{guide.title}</strong><span>{guide.description}</span>
+      </Link>)}</div>
+    </main>
+    <Footer />
+  </>;
 }

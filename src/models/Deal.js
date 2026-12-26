@@ -23,6 +23,8 @@ const DealSchema = new mongoose.Schema({
   affiliateUrl: { type: String, required: true },
   // Catégorie du produit
   category: String,
+  universe: String,
+  franchises: [String],
   // Note moyenne (ex: 4.5)
   rating: Number,
   // Nombre de commandes/avis

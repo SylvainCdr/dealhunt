@@ -117,7 +117,7 @@ export default function BuyingGuide({ slug, offers }) {
           <p>
             {guide.collection && <Link href={"/collections/" + guide.collection}>Browse the collection</Link>}
             {guide.collection && guide.ebayQuery && " · "}
-            {guide.ebayQuery && <Link href="/deals?source=ebay">Browse eBay offers</Link>}
+            {guide.ebayQuery && <Link href="/catalog?merchant=ebay&stock=1">Browse eBay offers</Link>}
           </p>
           <h2>Related buying guides</h2>
           <ul>{guideEntries.filter(([key]) => key !== slug).map(([key, related]) =>

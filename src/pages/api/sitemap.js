@@ -1,3 +1,4 @@
+import { shopEntries } from "../../data/shop.js";
 import { guideEntries } from "../../data/buyingGuides.js";
 import { getAllSlugs } from "../../data/articles.js";
 import {collections} from "../../data/collections.js";
@@ -20,6 +21,7 @@ export default async function handler(req, res) {
 
   // Static pages
   const staticPages = [
+    ...shopEntries.map(([slug])=>({url:"/shop/"+slug,priority:"0.9",changefreq:"daily"})),
     ...Object.keys(collections).map(slug=>({url:"/collections/"+slug,priority:"0.8",changefreq:"daily"})),
     {url:"/catalog", priority:"0.95",changefreq:"daily"},
     { url: "/", priority: "1.0", changefreq: "daily" },

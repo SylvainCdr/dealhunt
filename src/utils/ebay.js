@@ -56,6 +56,7 @@ export async function searchEbayProducts({
   category,
   limit = 50,
   offset = 0,
+  categoryId,
 }) {
   if (productionGaps().length) return [];
   const token = await getEbayToken();
@@ -73,7 +74,7 @@ export async function searchEbayProducts({
   });
 
   // Add category filter if we have an eBay category ID mapping
-  const ebayCategoryId = CATEGORY_MAP[category];
+  const ebayCategoryId = categoryId === undefined ? CATEGORY_MAP[category] : categoryId;
   if (ebayCategoryId) {
     params.append("category_ids", ebayCategoryId);
   }

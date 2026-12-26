@@ -1,3 +1,5 @@
+import { ebaySearches, excludedListing } from "../../../data/shop.js";
+import { classify } from "../../../utils/awinClassify.js";
 import Deal from "../../../models/Deal.js";
 import { connectDB } from "../../../utils/database.js";
 import { searchEbayProducts } from "../../../utils/ebay.js";
@@ -5,13 +7,8 @@ import { productionGaps } from "../../../utils/epn.js";
 
 export const config = { maxDuration: 60 };
 
-const queries = [
-  ["Pokemon Elite Trainer Box", "toys"],
-  ["One Piece TCG booster box", "toys"],
-  ["LEGO Star Wars building set", "toys"],
-  ["anime collectible figure", "toys"],
-  ["PC gaming mouse keyboard", "gaming"],
-];
+const queries = Object.entries(ebaySearches).flatMap(([universe, searches]) =>
+  searches.map(keywords => ({ universe, keywords, category: universe === "gaming-pc" ? "gaming" : "toys" })));
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
@@ -23,17 +20,20 @@ export default async function handler(req, res) {
   if (productionGaps().length) return res.status(503).json({ error: "eBay production is unavailable" });
 
   try {
-    const batches = await Promise.allSettled(queries.map(([keywords, category]) =>
-      searchEbayProducts({ keywords, category, limit: 25 })));
+    const batches = [];
+    for (let i = 0; i < queries.length; i += 8) {
+      batches.push(...await Promise.allSettled(queries.slice(i, i + 8).map(query =>
+        searchEbayProducts({ ...query, categoryId: query.category === "gaming" ? null : undefined, limit: 65 }))));
+    }
     const campaign = process.env.EBAY_CAMPAIGN_ID.trim();
     const listings = new Map();
     const searches = batches.map((batch, index) => {
       const offers = batch.status === "fulfilled" ? batch.value.filter(offer =>
-        new URL(offer.affiliateUrl).searchParams.get("campid") === campaign) : [];
+        !excludedListing.test(offer.title) && new URL(offer.affiliateUrl).searchParams.get("campid") === campaign) : [];
       for (const offer of offers) {
-        if (!listings.has(offer.sourceId)) listings.set(offer.sourceId, offer);
+        if (!listings.has(offer.sourceId)) listings.set(offer.sourceId, { ...offer, universe: queries[index].universe, franchises: classify(offer).franchises });
       }
-      return { query: queries[index][0], count: offers.length };
+      return { query: queries[index].keywords, count: offers.length };
     });
     if (!listings.size) return res.status(503).json({ error: "No confirmed EPN links", searches });
 

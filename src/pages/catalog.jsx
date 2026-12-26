@@ -60,12 +60,12 @@ export default function Catalog(){
     <button disabled={loading||data.page===data.pages} onClick={()=>move(data.page+1)}>Next</button>
   </div>;
   return <>
-    <Head><title>Gaming, toys &amp; collectibles | Dealhuntify</title><link rel="canonical" href="https://www.dealhuntify.com/catalog"/></Head>
+    <Head><title>Gaming, trading cards &amp; collectibles catalog | Dealhuntify</title><meta name="description" content="Search US listings for trading cards, gaming accessories, LEGO, anime figures and diecast cars across eBay and specialty stores."/><link rel="canonical" href="https://www.dealhuntify.com/catalog"/></Head>
     <Header/>
     <main className={s.root+" "+c.dark}><div className={s.wrap}>
-      <h1>Collector’s catalog</h1>
+      <h1>Shop gaming, cards &amp; collectibles</h1>
       <p>We may earn commissions from qualifying purchases. Confirm current prices and stock at the store.</p>
-      {data&&<small>Catalog updated {new Date(data.fetchedAt).toLocaleDateString("en-US",{timeZone:"UTC"})}</small>}
+      {data?.fetchedAt&&<small>Merchant catalog updated {new Date(data.fetchedAt).toLocaleDateString("en-US",{timeZone:"UTC"})}</small>}
       {filters&&<>
       <div className={s.filters} style={{marginTop:22}}>
         <label>Search<input type="search" value={filters.q} placeholder="Product, brand or series" onChange={e=>filter("q",e.target.value)}/></label>
@@ -86,7 +86,7 @@ export default function Catalog(){
       <><div className={s.line}><strong aria-live="polite">{loading?"Loading…":data?.total.toLocaleString("en-US")+(data?.total===1?" product":" products")}</strong>{pager}</div>
       {data?.total===0&&<p>No products match these filters.</p>}
       <section className={s.grid}>{data?.items.map(p=><article key={p.sourceId}>
-        <div className={s.photo}><img alt="" src={p.image} loading="lazy" referrerPolicy="no-referrer" onError={e=>e.target.hidden=true}/>
+        <div className={s.photo}>{p.image&&<img alt="" src={p.image} loading="lazy" referrerPolicy="no-referrer" onError={e=>e.target.hidden=true}/> }
           <button className={c.heart} aria-label={"Save "+p.title} aria-pressed={saved.includes(p.sourceId)} onClick={()=>toggle(p.sourceId)}>{saved.includes(p.sourceId)?"♥":"♡"}</button>
         </div>
         <div className={s.body}><small>{data.merchants[p.merchant]}</small><h2>{p.title}</h2>
