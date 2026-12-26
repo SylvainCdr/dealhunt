@@ -90,13 +90,17 @@ export function normalize(row, merchant) {
   };
 }
 
-export async function collect(env, selected = merchants, tracking = false) {
+export async function loadFeedList(env) {
   const publisher = env.AWIN_PUBLISHER_ID?.trim();
   const key = env.AWIN_DATAFEED_KEY?.trim() || env.AWIN_FEED_URL?.match(/\/apikey\/([a-zA-Z0-9_-]+)\//)?.[1];
   if (!key || !/^\d+$/.test(publisher || "")) throw Error("Configuration Awin manquante");
   if (publisher!==publisherId) throw Error("Éditeur Awin inattendu");
-  const list = await download(new URL("https://ui.awin.com/productdata-darwin-download/publisher/" +
+  return download(new URL("https://ui.awin.com/productdata-darwin-download/publisher/" +
     publisher + "/" + key + "/1/feedList"));
+}
+
+export async function collect(env, selected = merchants, tracking = false, list) {
+  list ??= await loadFeedList(env);
   const feeds = [], products = [];
   for (const f of selectFeeds(list, selected)) {
     const merchant = f["Advertiser ID"];
