@@ -92,7 +92,7 @@ export async function searchEbayProducts({
 
   try {
     const url = `${EBAY_API_BASE}/buy/browse/v1/item_summary/search?${params}`;
-    const res = await fetch(url, { headers });
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(12000) });
 
     if (!res.ok) {
       

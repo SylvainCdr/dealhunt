@@ -6,7 +6,8 @@ import Deal from "../../../models/Deal.js";
 import Click from "../../../models/Click.js";
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (req.method !== "GET" && req.method !== "HEAD") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -17,6 +18,11 @@ export default async function handler(req, res) {
   const deal = await Deal.findById(id);
   if (!deal || !deal.active) {
     return res.status(404).json({ error: "Deal not found" });
+  }
+
+  if (req.method === "HEAD") {
+    res.setHeader("Location", deal.affiliateUrl);
+    return res.status(302).end();
   }
 
   // Track the click asynchronously (don't block redirect)

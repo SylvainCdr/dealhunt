@@ -9,7 +9,6 @@ import {
   getAliExpressHotProducts,
 } from "../../../utils/aliexpress.js";
 import { searchAmazonProducts } from "../../../utils/amazon.js";
-import { searchEbayProducts } from "../../../utils/ebay.js";
 import { fetchAwinFeed, parseAwinProducts } from "../../../utils/awin.js";
 
 // Categories/keywords to fetch automatically — US market
@@ -149,21 +148,6 @@ export async function runAffiliateFetch() {
       console.error(`Amazon search (${query.keywords}) error:`, err.message);
     }
 
-    // eBay
-    try {
-      const ebayProducts = await searchEbayProducts({
-        keywords: query.keywords,
-        category: query.category,
-        limit: 50,
-      });
-      if (ebayProducts.length > 0) {
-        const r = await upsertDeals(ebayProducts);
-        results.ebay.inserted += r.inserted;
-        results.ebay.updated += r.updated;
-      }
-    } catch (err) {
-      console.error(`eBay search (${query.keywords}) error:`, err.message);
-    }
   }
 
   // 3. Fetch Awin product feed (if configured)
@@ -182,7 +166,7 @@ export async function runAffiliateFetch() {
   // 4. Remove deals older than 7 days that haven't been updated
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const removed = await Deal.updateMany({
-    source: { $in: ["awin","aliexpress","amazon","ebay"] }, active:true, expiredBySync: { $ne:true },
+    source: { $in: ["awin","aliexpress","amazon"] }, active:true, expiredBySync: { $ne:true },
     updatedAt: { $lt: sevenDaysAgo },
     featured: false,
   }, { $set:{active:false,expiredBySync:true} });

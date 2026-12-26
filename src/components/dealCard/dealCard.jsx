@@ -58,7 +58,7 @@ export default function DealCard({ deal }) {
         <a
           href={`/api/go/${_id}`}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="sponsored noopener noreferrer"
           className={styles.ctaButton}
         >
           View Deal →

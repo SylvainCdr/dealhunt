@@ -3,6 +3,10 @@
         {
             "path": "/api/admin/catalog-sync",
             "schedule": "0 0 * * *"
+        },
+        {
+            "path": "/api/admin/ebay-sync",
+            "schedule": "15 2 * * *"
         }
     ]
 }
