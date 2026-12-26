@@ -71,6 +71,7 @@ export function browseCatalog(snapshot, filters = {}) {
   return {
     items: rows.slice((current - 1) * 36, current * 36).map(p => ({
       sourceId: p.sourceId, title: p.title, merchant: p.merchant, image: p.image ?? null,
+      brand: p.brand || null,
       price: price(p) ?? null, savings: discount(p), availability: p.availability ?? null,
       currency: p.currency ?? null, universe: p.universe, franchises: p.franchises,
       shop: p.merchant === "ebay" ? p.shop : "/api/visit?id=" + encodeURIComponent(p.sourceId),

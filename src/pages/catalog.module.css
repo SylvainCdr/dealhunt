@@ -11,3 +11,5 @@
 .dark.dark h1{letter-spacing:-1.6px}
 .dark.dark [role=alert]{color:#71242e}
 
+
+.compareBar{position:sticky;bottom:12px;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:max-content;max-width:100%;margin:12px 0;padding:10px 14px;background:#302a4b;border:1px solid #6c6196;border-radius:12px}.compareBar a{color:#c5f96a;font-weight:700}

@@ -1,5 +1,7 @@
 import {useEffect,useState} from "react";
 import {useRouter} from "next/router";
+import Link from "next/link";
+import { comparePath, listingPath } from "../utils/listingLinks.js";
 import Head from "next/head";
 import Header from "../components/header/header.jsx";
 import Footer from "../components/footer/footer.jsx";
@@ -14,6 +16,7 @@ export default function Catalog(){
   const router=useRouter();
   const [filters,set]=useState(null);
   const [saved,save]=useState([]);
+  const [comparison,setComparison]=useState([]);
   const [data,show]=useState(null);
   const [error,fail]=useState(false);
   const [loading,busy]=useState(true);
@@ -46,6 +49,9 @@ export default function Catalog(){
     const next=saved.includes(id)?saved.filter(v=>v!==id):[id,...saved].slice(0,100);
     save(next);
     try{localStorage.setItem(listKey,JSON.stringify(next))}catch{}
+  }
+  function toggleComparison(id) {
+    setComparison(items=>items.includes(id)?items.filter(item=>item!==id):items.length<3?[...items,id]:items);
   }
   function filter(key,value){set(f=>({...f,[key]:value,page:"1"}))}
   function select(key,label,values){
@@ -81,6 +87,11 @@ export default function Catalog(){
           <option value="">Catalog order</option><option value="price">Lowest price (USD)</option><option value="discount">Largest discount</option>
         </select>
       </div>
+      {comparison.length>0&&<div className={c.compareBar}>
+        <span aria-live="polite">{comparison.length} / 3 selected</span>
+        {comparison.length>=2&&<Link href={comparePath(comparison)}>Compare listings →</Link>}
+        <button onClick={()=>setComparison([])}>Clear</button>
+      </div>}
       {filters.saved&&<p>Your last 100 favorites are kept on this device.</p>}
       {error?<p role="alert">Could not load products. <button onClick={()=>set({...filters})}>Retry</button></p>:
       <><div className={s.line}><strong aria-live="polite">{loading?"Loading…":data?.total.toLocaleString("en-US")+(data?.total===1?" product":" products")}</strong>{pager}</div>
@@ -89,10 +100,11 @@ export default function Catalog(){
         <div className={s.photo}>{p.image&&<img alt="" src={p.image} loading="lazy" referrerPolicy="no-referrer" onError={e=>e.target.hidden=true}/> }
           <button className={c.heart} aria-label={"Save "+p.title} aria-pressed={saved.includes(p.sourceId)} onClick={()=>toggle(p.sourceId)}>{saved.includes(p.sourceId)?"♥":"♡"}</button>
         </div>
-        <div className={s.body}><small>{data.merchants[p.merchant]}</small><h2>{p.title}</h2>
+        <div className={s.body}><small>{data.merchants[p.merchant]}</small><h2><Link href={listingPath(p.sourceId)}>{p.title}</Link></h2>
         <div className={s.tags}><b>{categories[p.universe]}</b>{p.franchises.map(t=><span key={t}>{t}</span>)}{p.savings>0&&<b>−{p.savings}%</b>}</div>
         <div className={s.line}><strong>{p.currency==="USD"&&p.price?"$"+p.price.toFixed(2):"Check price"}</strong>
           <a target="_blank" rel="sponsored noopener noreferrer" href={p.shop}>{p.availability==="out_of_stock"?"Out of stock":"View at store"} ↗</a></div>
+        <button aria-pressed={comparison.includes(p.sourceId)} disabled={comparison.length===3&&!comparison.includes(p.sourceId)} onClick={()=>toggleComparison(p.sourceId)}>{comparison.includes(p.sourceId)?"Selected for comparison":"Compare"}</button>
         </div></article>)}</section><footer>{pager}</footer></>}
       </>}
     </div></main><Footer/></>
