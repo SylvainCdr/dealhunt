@@ -53,7 +53,7 @@ export async function getStaticProps({ params: { slug } }) {
         source: "ebay", active: true, currency: "USD",
         category: guide.merchant === "101221" ? "gaming" : "toys",
         updatedAt: { $gte: new Date(now - 3 * 86400000) },
-      }).select("title price affiliateUrl").sort({ updatedAt: -1, _id: -1 }).limit(200).lean();
+      }).select("title price affiliateUrl").sort({ updatedAt: -1, _id: -1 }).lean();
       ebay = deals.filter(d => matchesGuide(guide, d.title) && Number.isFinite(d.price) && d.price > 0 &&
           /^https:\/\/www\.ebay\.com\//.test(d.affiliateUrl) &&
           new URL(d.affiliateUrl).searchParams.get("campid") === process.env.EBAY_CAMPAIGN_ID?.trim())

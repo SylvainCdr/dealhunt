@@ -3,7 +3,7 @@ import { inventory } from "./inventory.js";
 import { connectDB } from "./database.js";
 import { excludedListing } from "../data/shop.js";
 
-const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 let ebayCache;
 
 async function ebayProducts() {
@@ -45,10 +45,15 @@ export async function shopInventory() {
     merchants, fetchedAt: awin.fetchedAt ?? null };
 }
 
+function matchesSearch(product, tokens) {
+  const text = fold([product.brand, product.title, ...product.franchises].join(" "));
+  return tokens.every(token => text.includes(token));
+}
+
 export function browseCatalog(snapshot, filters = {}) {
   const { products, merchants, fetchedAt } = snapshot;
   const { q = "", universe = "", merchant = "", franchise = "", page = "1", ids = "", sort = "", stock = "" } = filters;
-  const query = fold(q.trim());
+  const tokens = fold(q).split(" ").filter(Boolean);
   const saved = new Set(ids.split(","));
   const now = Date.now();
   const discount = p => p.expires && now >= p.expires ? 0 : p.savings || 0;
@@ -56,7 +61,7 @@ export function browseCatalog(snapshot, filters = {}) {
   const rows = products.filter(p => (!universe || universe === p.universe) &&
     (!merchant || merchant === p.merchant) && (!franchise || p.franchises.includes(franchise)) &&
     (!ids || saved.has(p.sourceId)) && (!stock || ["1", "in_stock"].includes(p.availability)) &&
-    (!query || fold([p.brand, p.title, ...p.franchises].join(" ")).includes(query)));
+    (!tokens.length || matchesSearch(p, tokens)));
   if (sort === "price") rows.sort((a, b) =>
     (a.currency === "USD" ? price(a) ?? Infinity : Infinity) -
     (b.currency === "USD" ? price(b) ?? Infinity : Infinity));
