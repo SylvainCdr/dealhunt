@@ -39,9 +39,12 @@ export default async function handler(req, res) {
     if (!token) return res.status(503).end();
     const response = await fetch(
       "https://api.ebay.com/commerce/notification/v1/public_key/" + encodeURIComponent(signature.kid),
-      { headers: { Authorization: "Bearer " + token }, signal: AbortSignal.timeout(6000), redirect: "error" },
+      { headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, signal: AbortSignal.timeout(6000), redirect: "error" },
     );
-    if (!response.ok) return res.status(response.status === 404 ? 412 : 503).end();
+    if (!response.ok) {
+      console.warn("eBay notification public key HTTP", response.status);
+      return res.status(response.status === 404 ? 412 : 503).end();
+    }
     const { key } = await response.json();
     if (typeof key !== "string") return res.status(503).end();
     const pem = key.includes("-----BEGIN PUBLIC KEY-----")
@@ -49,7 +52,8 @@ export default async function handler(req, res) {
     const verifier = createVerify("sha1");
     verifier.update(JSON.stringify(req.body));
     if (!verifier.verify(pem, signature.signature, "base64")) return res.status(412).end();
-  } catch {
+  } catch (error) {
+    console.warn("eBay notification validation failed", error.code ?? error.name);
     return res.status(503).end();
   }
 
