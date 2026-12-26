@@ -93,6 +93,7 @@ export default function DealsPage() {
   return (
     <>
       <Head>
+        <link rel="canonical" href="https://www.dealhuntify.com/deals" />
         <title>DealHunt — Best Online Deals & Discounts</title>
         <meta
           name="description"

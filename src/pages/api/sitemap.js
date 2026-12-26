@@ -1,3 +1,5 @@
+import { guideEntries } from "../../data/buyingGuides.js";
+import { getAllSlugs } from "../../data/articles.js";
 import {collections} from "../../data/collections.js";
 // pages/api/sitemap.js — Dynamic XML sitemap for SEO
 
@@ -5,12 +7,16 @@ import { connectDB } from "../../utils/database.js";
 import Deal from "../../models/Deal.js";
 
 export default async function handler(req, res) {
-  await connectDB();
+  let categories = [];
+  try {
+    await connectDB();
+    categories = await Deal.distinct("category", { active: true });
+  } catch {
+    console.warn("Serving sitemap without dynamic deal categories");
+  }
 
-  const baseUrl = process.env.SITE_URL || "https://www.dealhuntify.com";
+  const baseUrl = "https://www.dealhuntify.com";
 
-  // Get all categories
-  const categories = await Deal.distinct("category", { active: true });
 
   // Static pages
   const staticPages = [
@@ -22,20 +28,21 @@ export default async function handler(req, res) {
   ];
 
   // Category pages
-  const categoryPages = categories.map((cat) => ({
+  const categoryPages = categories.filter(cat => typeof cat === "string" && /^[a-z0-9-]+$/.test(cat)).map((cat) => ({
     url: `/deals/${cat}`,
     priority: "0.8",
     changefreq: "daily",
   }));
 
   // Blog articles
-  const blogPages = getBlogSlugs().map((slug) => ({
+  const blogPages = getAllSlugs().map((slug) => ({
     url: `/blog/${slug}`,
     priority: "0.7",
     changefreq: "monthly",
   }));
 
-  const allPages = [...staticPages, ...categoryPages, ...blogPages];
+  const allPages = [...staticPages, ...categoryPages, ...blogPages,
+    ...guideEntries.map(([slug]) => ({url: "/guides/" + slug, priority: "0.8", changefreq: "daily"}))];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

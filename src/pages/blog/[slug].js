@@ -48,14 +48,13 @@ export default function BlogArticle({ article }) {
       <Head>
         <title>{article.title} | DealHunt</title>
         <meta name="description" content={article.description} />
-        <meta name="keywords" content={article.keywords} />
         <meta property="og:title" content={article.title} />
         <meta property="og:description" content={article.description} />
         <meta property="og:image" content={article.image} />
         <meta property="og:type" content="article" />
         <link
           rel="canonical"
-          href={`https://dealhuntify.com/blog/${article.slug}`}
+          href={`https://www.dealhuntify.com/blog/${article.slug}`}
         />
 
         {/* Structured data for Google */}

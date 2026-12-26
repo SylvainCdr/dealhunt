@@ -4,6 +4,7 @@ import Link from "next/link";
 import Header from "../../components/header/header.jsx";
 import Footer from "../../components/footer/footer.jsx";
 import { getAllArticles } from "../../data/articles.js";
+import { guideEntries } from "../../data/buyingGuides.js";
 import styles from "./blog.module.css";
 
 export async function getStaticProps() {
@@ -15,11 +16,12 @@ export default function BlogIndex({ articles }) {
   return (
     <>
       <Head>
-        <title>DealHunt Blog — Best Deals Tips & Buying Guides</title>
+        <title>US Buying Guides for Gaming, Toys & Collectibles | Dealhuntify</title>
         <meta
           name="description"
-          content="Expert buying guides, product reviews, and deal-finding tips. Learn how to find the best deals on AliExpress, Amazon and more."
+          content="US buying guides for Pokémon, LEGO, One Piece, diecast cars and gaming gear, with details to check before you shop."
         />
+        <link rel="canonical" href="https://www.dealhuntify.com/blog" />
       </Head>
 
       <Header />
@@ -27,10 +29,20 @@ export default function BlogIndex({ articles }) {
       <main className={styles.main}>
         <section className={styles.hero}>
           <h1>Buying Guides & Deal Tips</h1>
-          <p>Expert picks, product reviews, and money-saving strategies</p>
+          <p>What to compare before buying gaming gear, trading cards and collectibles.</p>
         </section>
 
-        <section className={styles.grid}>
+        <section className={styles.grid} aria-label="US buying guides">
+          {guideEntries.map(([slug, guide]) => (
+            <Link key={slug} href={`/guides/${slug}`} className={styles.card}>
+              <div className={styles.cardContent}>
+                <h2 className={styles.cardTitle}>{guide.title}</h2>
+                <p className={styles.cardDesc}>{guide.description}</p>
+              </div>
+            </Link>
+          ))}
+        </section>
+        <section className={styles.grid} aria-label="More articles">
           {articles.map((article) => (
             <Link
               key={article.slug}

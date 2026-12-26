@@ -1,5 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
+import { guideEntries } from "../../data/buyingGuides.js";
 import {collections} from "../../data/collections.js";
 import Header from "../../components/header/header.jsx";
 import Footer from "../../components/footer/footer.jsx";
@@ -29,6 +30,8 @@ export default function Series({slug,name,guide,rows,total,fetchedAt}){
       <Link href="/catalog">← All products</Link>
       <div className={s.heading}><h1>{name} collectibles</h1></div>
       <p className={s.note} style={{fontSize:17,maxWidth:760}}>{guide}</p>
+      {guideEntries.filter(([,entry])=>entry.collection===slug).map(([key,entry])=>
+        <p key={key}><Link href={"/guides/"+key}>{entry.title} →</Link></p>)}
       <div className={s.heading}><h2>Selected products</h2><Link href={"/catalog?franchise="+encodeURIComponent(name)}>Browse all {total} →</Link></div>
       <p className={s.note}>Updated {fetchedAt.slice(0,10)}. Check the store for prices and stock. We may earn a commission on qualifying purchases.</p>
       {!rows.length&&<p>No current listings. Please check back after the next update.</p>}
