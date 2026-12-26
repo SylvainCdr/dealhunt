@@ -11,7 +11,7 @@ const normalize = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu,
 const nonPhysical = /\b(?:digital|online code|code card|empty box|box break|proxy|replica cards?)\b/i;
 
 function matchesGuide(guide, title, franchises = []) {
-  const name = normalize(title);
+  const name = normalize(title).replace(/\b1\/(?=\d)/g, "1:");
   return !nonPhysical.test(title) &&
     guide.terms.some(term => name.includes(term)) &&
     (!guide.topic || name.includes(normalize(guide.topic)) || franchises.includes(guide.topic));
