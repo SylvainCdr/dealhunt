@@ -47,8 +47,8 @@ export default async function handler(req, res) {
     }
     const { key } = await response.json();
     if (typeof key !== "string") return res.status(503).end();
-    const pem = key.includes("-----BEGIN PUBLIC KEY-----")
-      ? key : "-----BEGIN PUBLIC KEY-----\n" + key + "\n-----END PUBLIC KEY-----";
+    const encodedKey = key.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\s/g, "");
+    const pem = "-----BEGIN PUBLIC KEY-----\n" + encodedKey + "\n-----END PUBLIC KEY-----";
     const verifier = createVerify("sha1");
     verifier.update(JSON.stringify(req.body));
     if (!verifier.verify(pem, signature.signature, "base64")) return res.status(412).end();
